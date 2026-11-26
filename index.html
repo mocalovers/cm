@@ -472,8 +472,151 @@ kbd{font:inherit;font-weight:700;background:var(--soft);border-radius:6px;paddin
   btns[0].classList.add('on'); pv.disabled=true; setFill(-1);
   slide.addEventListener('scroll',function(){ slide.scrollLeft=0; slide.scrollTop=0; });
   window.__go=go;
+  window.__replay=function(){ if(idx>=0&&idx<3){ var p=panels[idx]; p.classList.remove('on'); void p.offsetWidth; activate(idx); } };
 })();
 </script>
+<!-- ferramentas de apresentação (menu escondido na borda esquerda) -->
+<style>
+#ap-laser,#ap-pen{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:320}
+#ap-pen{z-index:315}
+html.ap-pen-on #ap-pen{pointer-events:auto;cursor:crosshair}
+html.ap-laser-on body,html.ap-laser-on body *{cursor:none!important}
+html.ap-pen-on body,html.ap-pen-on body *{cursor:crosshair!important}
+#ap-spot{position:fixed;inset:0;z-index:310;pointer-events:none;opacity:0;transition:opacity .35s ease;
+ background:radial-gradient(circle var(--r,190px) at var(--x,50%) var(--y,50%),transparent 0,transparent calc(var(--r,190px) - 2px),rgba(0,22,58,.74) var(--r,190px))}
+html.ap-spot-on #ap-spot{opacity:1}
+#ap-spot::after{content:"";position:absolute;left:var(--x,50%);top:var(--y,50%);width:calc(var(--r,190px)*2);height:calc(var(--r,190px)*2);
+ transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1.5px rgba(212,175,55,.85),0 0 40px 6px rgba(212,175,55,.25)}
+#ap-preto{position:fixed;inset:0;background:#000;z-index:390;opacity:0;pointer-events:none;transition:opacity .3s}
+html.ap-preto-on #ap-preto{opacity:1;pointer-events:auto}
+#ap-doca{position:fixed;left:18px;top:50%;transform:translate(-160%,-50%);z-index:340;display:flex;flex-direction:column;gap:6px;padding:8px;
+ background:#fff;border:1px solid #E6E2D6;border-radius:18px;box-shadow:0 10px 30px rgba(0,45,114,.16);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#ap-doca.on{transform:translate(0,-50%)}
+#ap-doca button{width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:#002D72;display:grid;place-items:center;cursor:pointer;position:relative}
+#ap-doca button:hover{background:#F3EFE4}
+#ap-doca button[aria-pressed=true]{background:#002D72;color:#F0D77A}
+#ap-doca button svg{width:19px;height:19px}
+#ap-doca button em{position:absolute;left:50px;white-space:nowrap;font:600 11.5px/1 Poppins,Arial,sans-serif;font-style:normal;color:#fff;background:#002D72;
+ padding:6px 10px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .15s}
+#ap-doca button:hover em{opacity:1}
+#ap-doca hr{border:0;height:1px;background:#EFECE4;margin:2px 6px}
+#ap-modo{position:fixed;left:50%;top:18px;transform:translate(-50%,-8px);z-index:345;background:#002D72;color:#fff;border-radius:999px;
+ padding:8px 16px;font:600 12.5px/1 Poppins,Arial,sans-serif;opacity:0;transition:all .25s;pointer-events:none;box-shadow:0 8px 22px rgba(0,45,114,.25)}
+#ap-modo b{color:#F0D77A;margin-left:6px}
+#ap-modo.on{opacity:1;transform:translate(-50%,0)}
+#ap-ajuda{position:fixed;inset:0;z-index:400;display:none;place-items:center;background:rgba(0,22,58,.55);backdrop-filter:blur(3px)}
+#ap-ajuda.on{display:grid}
+#ap-ajuda .cx{background:#fff;border-radius:20px;padding:28px 32px;min-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:Poppins,Arial,sans-serif}
+#ap-ajuda h4{font-size:18px;color:#002D72;margin-bottom:4px}
+#ap-ajuda p{font-size:12px;color:#7A8294;margin-bottom:16px}
+#ap-ajuda dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:13.5px;color:#0E1A33}
+#ap-ajuda dt{text-align:right}
+#ap-ajuda kbd{display:inline-block;min-width:26px;text-align:center;font:700 12px/1 Poppins,Arial,sans-serif;padding:6px 8px;border-radius:8px;
+ background:#F3EFE4;border:1px solid #E6E2D6;border-bottom-width:2px;color:#002D72}
+@media (prefers-reduced-motion:reduce){#ap-doca{transition:none}}
+</style>
+<canvas id="ap-pen"></canvas><canvas id="ap-laser"></canvas><div id="ap-spot"></div><div id="ap-preto"></div>
+<div id="ap-modo"></div>
+<div id="ap-doca" role="toolbar" aria-label="Ferramentas de apresentação">
+ <button data-m="laser" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="8" opacity=".45"/></svg><em>Rastro do mouse · L</em></button>
+ <button data-m="spot" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg><em>Holofote · H (roda do mouse ajusta)</em></button>
+ <button data-m="pen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4L8 20H4v-4L15 5Z"/><path d="m13 7 4 4"/></svg><em>Caneta · D</em></button>
+ <button data-a="limpa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><em>Apagar marcações · C</em></button>
+ <button data-a="conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><em>Repetir animação · N</em></button>
+ <button data-a="preto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="13" rx="2" fill="currentColor"/></svg><em>Tela preta · B</em></button>
+ <button data-a="tela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><em>Tela cheia · F</em></button>
+ <hr>
+ <button data-a="ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg><em>Atalhos · ?</em></button>
+</div>
+<div id="ap-ajuda" role="dialog" aria-label="Atalhos"><div class="cx">
+ <h4>Atalhos da apresentação</h4><p>Leve o mouse à borda esquerda para abrir as ferramentas.</p>
+ <dl>
+  <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>passar os capítulos</dd>
+  <dt><kbd>L</kbd></dt><dd>rastro dourado do mouse (ligado por padrão)</dd>
+  <dt><kbd>H</kbd></dt><dd>holofote: escurece tudo menos o ponto indicado; a roda do mouse muda o tamanho</dd>
+  <dt><kbd>D</kbd></dt><dd>caneta para sublinhar e circular na tela</dd>
+  <dt><kbd>C</kbd></dt><dd>apagar as marcações (também somem ao trocar de capítulo)</dd>
+  <dt><kbd>N</kbd></dt><dd>repetir a animação do capítulo</dd>
+  <dt><kbd>B</kbd></dt><dd>tela preta</dd>
+  <dt><kbd>F</kbd></dt><dd>tela cheia</dd>
+  <dt><kbd>?</kbd></dt><dd>mostrar ou esconder esta janela</dd>
+ </dl></div></div>
+<script>
+(function(){
+var R=document.documentElement,$=function(i){return document.getElementById(i)};
+/* dentro da .wrap para continuar visível em tela cheia */
+var W=document.querySelector('.wrap');if(W)['ap-pen','ap-laser','ap-spot','ap-preto','ap-modo','ap-doca','ap-ajuda'].forEach(function(id){W.appendChild($(id))});
+var reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var modo={laser:true,spot:false,pen:false},mx=-999,my=-999,parado=0,raio=190;
+var lc=$('ap-laser'),lx=lc.getContext('2d'),pc=$('ap-pen'),px=pc.getContext('2d'),dpr=Math.max(1,devicePixelRatio||1);
+function tam(){[lc,pc].forEach(function(c){c.width=innerWidth*dpr;c.height=innerHeight*dpr})}
+tam();addEventListener('resize',tam);
+function tg(c,on){on=!!on;if(R.classList.contains(c)!==on)R.classList.toggle(c,on)}
+function aplica(){tg('ap-laser-on',modo.laser&&!modo.pen);tg('ap-spot-on',modo.spot);tg('ap-pen-on',modo.pen);
+ [].forEach.call(document.querySelectorAll('#ap-doca [data-m]'),function(b){b.setAttribute('aria-pressed',modo[b.dataset.m])})}
+var tmo;function selo(t,on){var m=$('ap-modo');m.innerHTML=t+' <b>'+(on?'ligado':'desligado')+'</b>';m.classList.add('on');clearTimeout(tmo);tmo=setTimeout(function(){m.classList.remove('on')},1300)}
+function alterna(k){modo[k]=!modo[k];if(k==='pen'&&modo.pen)modo.spot=false;if(k==='spot'&&modo.spot)modo.pen=false;aplica();
+ selo({laser:'Rastro do mouse',spot:'Holofote',pen:'Caneta'}[k],modo[k])}
+var rastro=[];
+addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;parado=performance.now();rastro.push({x:mx,y:my,t:parado});
+ $('ap-spot').style.setProperty('--x',mx+'px');$('ap-spot').style.setProperty('--y',my+'px');
+ $('ap-doca').classList.toggle('on',mx<70||$('ap-doca').matches(':hover'))},{passive:true});
+var ondas=[];
+addEventListener('mousedown',function(e){if(modo.laser&&!modo.pen&&!e.target.closest('#ap-doca'))ondas.push({x:e.clientX,y:e.clientY,t:performance.now()})});
+function quadro(t){
+ lx.setTransform(dpr,0,0,dpr,0,0);lx.clearRect(0,0,innerWidth,innerHeight);
+ if(modo.laser&&!modo.pen){
+  var idle=t-parado,alfa=idle>2600?Math.max(0,1-(idle-2600)/500):1;
+  rastro=rastro.filter(function(p){return t-p.t<260});
+  if(!reduz&&rastro.length>1){lx.lineCap='round';lx.lineJoin='round';
+   for(var i=1;i<rastro.length;i++){var a=rastro[i-1],b=rastro[i],v=1-(t-b.t)/260;
+    lx.strokeStyle='rgba(212,175,55,'+(0.55*v*alfa)+')';lx.lineWidth=2+7*v;lx.beginPath();lx.moveTo(a.x,a.y);lx.lineTo(b.x,b.y);lx.stroke()}}
+  if(mx>-500&&alfa>0){var g=lx.createRadialGradient(mx,my,0,mx,my,26);g.addColorStop(0,'rgba(240,215,122,'+(.55*alfa)+')');g.addColorStop(1,'rgba(212,175,55,0)');
+   lx.fillStyle=g;lx.beginPath();lx.arc(mx,my,26,0,7);lx.fill();
+   lx.fillStyle='rgba(212,175,55,'+alfa+')';lx.beginPath();lx.arc(mx,my,6.5,0,7);lx.fill();
+   lx.strokeStyle='rgba(255,255,255,'+(.9*alfa)+')';lx.lineWidth=1.6;lx.stroke()}
+  ondas=ondas.filter(function(o){return t-o.t<650});
+  ondas.forEach(function(o){var p=(t-o.t)/650;lx.strokeStyle='rgba(212,175,55,'+(1-p)+')';lx.lineWidth=2.5*(1-p)+.5;lx.beginPath();lx.arc(o.x,o.y,8+40*p,0,7);lx.stroke()})}
+ requestAnimationFrame(quadro)}
+requestAnimationFrame(quadro);
+addEventListener('wheel',function(e){if(!modo.spot)return;e.preventDefault();raio=Math.max(90,Math.min(460,raio-e.deltaY*.35));$('ap-spot').style.setProperty('--r',raio+'px')},{passive:false});
+var riscando=false,ult=null;
+pc.addEventListener('pointerdown',function(e){riscando=true;ult={x:e.clientX,y:e.clientY};pc.setPointerCapture(e.pointerId)});
+pc.addEventListener('pointermove',function(e){if(!riscando)return;px.setTransform(dpr,0,0,dpr,0,0);px.lineCap='round';px.lineJoin='round';
+ px.shadowColor='rgba(212,175,55,.45)';px.shadowBlur=8;px.strokeStyle='rgba(212,175,55,.92)';px.lineWidth=4.5;
+ px.beginPath();px.moveTo(ult.x,ult.y);px.lineTo(e.clientX,e.clientY);px.stroke();ult={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',function(){riscando=false});
+function limpa(){px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height)}
+/* apaga as marcações ao trocar de capítulo */
+var obs=new MutationObserver(function(){limpa()});
+['p0','p1','p2','thanks'].forEach(function(id){var el=$(id);if(el)obs.observe(el,{attributes:true,attributeFilter:['class']})});
+function preto(){R.classList.toggle('ap-preto-on')}
+function tela(){try{if(document.fullscreenElement)document.exitFullscreen();else{var w=document.querySelector('.wrap')||R;var p=w.requestFullscreen();if(p&&p.catch)p.catch(function(){})}}catch(e){}}
+function conta(){if(window.__replay)window.__replay()}
+$('ap-doca').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m)alterna(b.dataset.m);else if(b.dataset.a==='limpa'){limpa();selo('Marcações',false)}
+ else if(b.dataset.a==='conta')conta();else if(b.dataset.a==='preto')preto();else if(b.dataset.a==='tela')tela();else ajuda()});
+$('ap-preto').addEventListener('click',preto);
+function ajuda(){$('ap-ajuda').classList.toggle('on')}
+$('ap-ajuda').addEventListener('click',function(e){if(e.target.id==='ap-ajuda')ajuda()});
+document.addEventListener('keydown',function(e){
+ if(e.target&&(e.target.isContentEditable||/input|textarea|select/i.test(e.target.tagName)))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+ var k=e.key;
+ if(k==='?'){e.stopImmediatePropagation();ajuda();return}
+ if($('ap-ajuda').classList.contains('on')&&k==='Escape'){e.stopImmediatePropagation();ajuda();return}
+ if(R.classList.contains('ap-preto-on')&&(k==='b'||k==='B'||k==='Escape')){e.stopImmediatePropagation();preto();return}
+ if(k==='l'||k==='L'){e.stopImmediatePropagation();alterna('laser')}
+ else if(k==='h'||k==='H'){e.stopImmediatePropagation();alterna('spot')}
+ else if(k==='d'||k==='D'){e.stopImmediatePropagation();alterna('pen')}
+ else if(k==='c'||k==='C'){e.stopImmediatePropagation();limpa();selo('Marcações',false)}
+ else if(k==='n'||k==='N'){e.stopImmediatePropagation();conta()}
+ else if(k==='b'||k==='B'){e.stopImmediatePropagation();preto()}
+ else if(k==='Escape'&&(modo.pen||modo.spot)){e.stopImmediatePropagation();modo.pen=false;modo.spot=false;aplica();selo('Ferramentas',false)}
+},true);
+aplica();
+})();
+</script>
+
 </body>
 </html>
 
