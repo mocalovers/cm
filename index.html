@@ -135,6 +135,9 @@ body{background:var(--page);color:var(--page-ink);font-family:'Poppins',system-u
 .ask .tt{font-size:.8em;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.5em;margin-top:.2em}
 .ask p{font-size:1.25em;font-weight:600;line-height:1.35}
 .hero span em{font-style:normal;font-size:.85em}
+.dt{font-style:normal;font-weight:700;font-size:.82em;color:var(--gold-ink);margin-left:.5em;white-space:nowrap;letter-spacing:0;text-transform:none}
+.cc .dt{display:block;margin:.15em 0 0}
+#p1 .bl{margin-bottom:.45em}
 /* decisao */
 .decbig{background:linear-gradient(120deg,var(--navy),var(--navy-2));color:#fff;border-radius:4em;padding:1.6em 2.4em;box-shadow:0 0 0 .3em #fff,0 0 0 .55em var(--gold);margin:auto .6em}
 .decbig .tt{font-size:.85em;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.5em}
@@ -277,21 +280,21 @@ kbd{font:inherit;font-weight:700;background:var(--soft);border-radius:6px;paddin
       <div class="pin" data-go="1"><div class="n">2</div><div class="t">Atendimento</div><div class="s">E-mail e WhatsApp</div></div>
       <div class="card">
         <div class="ct rv"><div class="ttl">Atendimento</div><small>e-mail e WhatsApp</small></div>
-        <div class="row2">
-          <div class="rv" style="--d:1">
-            <div class="sub">E-mail · 63 espontâneos, 42,7% a menos</div>
-            <div class="bars">
-              <div><div class="bl">Curadoria <small>post não contado ou não validado</small></div><div class="bt"><i style="--w:100%;--d:0">21</i></div></div>
-              <div><div class="bl">Kits <small>não recebido, avaria, reenvio</small></div><div class="bt"><i style="--w:71%;--d:1">15</i></div></div>
-              <div><div class="bl">Premiação <small>vale-compras, medalhas, pontos</small></div><div class="bt"><i style="--w:67%;--d:2">14</i></div></div>
+        <div class="row2" style="align-items:stretch">
+          <div class="rv" style="--d:1;display:flex;flex-direction:column">
+            <div class="sub">E-mail · 63 espontâneos <em class="dt">▼ 42,7% vs semana anterior</em></div>
+            <div class="bars" style="margin:auto 0;gap:1.3em">
+              <div><div class="bl"><span>Curadoria <em class="dt">▲ 14,2 p.p.</em></span> <small>post não contado ou não validado</small></div><div class="bt"><i style="--w:100%;--d:0">21</i></div></div>
+              <div><div class="bl"><span>Kits <em class="dt">▲ 3,8 p.p.</em></span> <small>não recebido, avaria, reenvio</small></div><div class="bt"><i style="--w:71%;--d:1">15</i></div></div>
+              <div><div class="bl"><span>Premiação <em class="dt">▼ 9,6 p.p.</em></span> <small>vale-compras, medalhas, pontos</small></div><div class="bt"><i style="--w:67%;--d:2">14</i></div></div>
             </div>
           </div>
-          <div class="rv" style="--d:2">
-            <div class="sub">WhatsApp · 445 recebidas, 03 a 10/12</div>
+          <div class="rv" style="--d:2;display:flex;flex-direction:column">
+            <div class="sub">WhatsApp · 445 recebidas, 03 a 10/12 <em class="dt">▼ 41% vs 19 a 25/11</em></div>
             <div class="circles">
-              <div class="cc g"><b class="cu" data-v="116">116</b>chamados fechados</div>
-              <div class="cc"><b class="cu" data-v="5">5</b>chamados abertos</div>
-              <div class="cc"><b>9h08</b>1º tempo de espera, média</div>
+              <div class="cc g"><b class="cu" data-v="116">116</b>chamados fechados<em class="dt">▲ 1</em></div>
+              <div class="cc"><b class="cu" data-v="5">5</b>chamados abertos<em class="dt">= 5</em></div>
+              <div class="cc"><b>9h08</b>1º tempo de espera, média<em class="dt">▼ 5 min</em></div>
             </div>
             <div class="spk">
               <div style="--h:100%;--d:0" class="pk"><i></i><span>03</span></div>
@@ -303,9 +306,9 @@ kbd{font:inherit;font-weight:700;background:var(--soft);border-radius:6px;paddin
               <div style="--h:85%;--d:6"><i></i><span>09</span></div>
               <div style="--h:8%;--d:7"><i></i><span>10*</span></div>
             </div>
+            <div class="pend" style="margin-top:auto"><b>Top 3 temas:</b> 1. kits · 2. vale-compras · 3. curadoria</div>
           </div>
         </div>
-        <div class="pend rv" style="--d:4"><b>Top 3 temas do WhatsApp:</b> a plataforma não registra assunto, classificar com o time</div>
         <div class="foot2 rv" style="--d:5">
           <div class="nx"><i>→</i><span><b>Próximo passo:</b> levar à Meeg os posts do desafio de novembro que não computaram e as publicações que a plataforma não encontrou.</span></div>
           <div class="nx"><i>?</i><span><b>Precisamos da BU:</b> direcionamento para o vale-compras. Após o e-mail de 03/12, 6 Lovers conseguiram usar e 7 ainda veem cupom inválido; foram 36 mensagens sobre o tema na semana.</span></div>
@@ -322,15 +325,15 @@ kbd{font:inherit;font-weight:700;background:var(--soft);border-radius:6px;paddin
         <div class="row4">
           <div>
             <div class="bub">
-              <div class="bb big" style="--d:0"><div><b>796</b><span>Desenforme Perfeito<br>mês fechado</span></div></div>
-              <div class="bb sm" style="--d:1"><div><b>109</b><span>Natal Moça<br>dia 10 de 30</span></div></div>
+              <div class="bb big" style="--d:0"><div><b>114</b><span>Desenforme Perfeito<br>no dia 11</span></div></div>
+              <div class="bb big" style="--d:1;background:linear-gradient(135deg,var(--gold),#E8C75A);color:var(--ink)"><div><b>109</b><span>Natal Moça<br>no dia 10</span></div></div>
             </div>
-            <div class="cap rv" style="--d:3;text-align:center;margin-top:.6em">Lovers participantes por desafio, conforme a plataforma em 10/12. O Desenforme<br>fechou em 796 (eram 665 no fórum anterior); o Natal Moça vai até 31/12.</div>
+            <div class="cap rv" style="--d:3;text-align:center;margin-top:.6em">Lovers no mesmo ponto do mês: Desenforme no dia 11 (report de 12/11), que fechou com 796, e Natal Moça no dia 10 (plataforma em 10/12). Dezembro tem festas e viagens; a régua de CRM segue com 2 disparos por semana, também por WhatsApp.</div>
           </div>
           <div class="stats">
-            <div class="st rv" style="--d:2"><b class="cu" data-v="109">109</b><span>Lovers no Natal Moça, eram 13 no fórum anterior</span></div>
-            <div class="st rv" style="--d:3"><b>97,2%</b><span>de participações válidas, 106 de 109</span></div>
-            <div class="st rv" style="--d:4"><b style="white-space:nowrap">73%</b><span>já tinham feito outro desafio, 29 estreantes</span></div>
+            <div class="st rv" style="--d:2"><b class="cu" data-v="109">109</b><span>Lovers no Natal Moça em 10 dias, eram 13 no fórum anterior; 97,2% válidas</span></div>
+            <div class="st rv" style="--d:3"><b>73%</b><span>já fizeram outro desafio: as Lovers voltam a cada mês</span></div>
+            <div class="st rv" style="--d:4"><b style="white-space:nowrap">29</b><span>estreantes no último desafio de 2026, número para acompanhar semana a semana</span></div>
           </div>
         </div>
       </div>
